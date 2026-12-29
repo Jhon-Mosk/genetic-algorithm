@@ -39,7 +39,7 @@ export interface Engine {
   readonly terrain: Terrain;
   /** Сколько ходов прошло. */
   readonly tick: number;
-  /** Все принятые вмешательства по порядку. */
+  /** Все принятые вмешательства по порядку. Записи заморожены: историю задним числом не изменить. */
   readonly journal: readonly JournalEntry[];
 
   /** Один ход мира: каждый живой бот ходит по разу. */

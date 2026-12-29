@@ -102,6 +102,10 @@ export const LIMITS = {
   seaLevel: { min: 0, max: 255 },
   mutationChance: { min: 0, max: 100 },
   meteoriteRadius: { min: 1, max: 60 },
+  /** Любое число из Rules. */
+  rule: { min: 0, max: 1_000_000 },
+  /** Числа из Rules, которые задают долю или вероятность. */
+  rulePercent: { min: 0, max: 100 },
 } as const satisfies Record<string, Range>;
 
 /** Стартовые числа. Окончательные даст этап 2. */
