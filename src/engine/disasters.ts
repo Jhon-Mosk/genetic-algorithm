@@ -28,8 +28,15 @@ export function strikeMeteorite(state: State, rules: Rules, x: number, y: number
   }
 }
 
-/** Заражает первого бота. false: заболеть некому. */
+/** Заражает первых ботов. false: заболеть некому. */
 export function startEpidemic(state: State, rules: Rules, random: Random): boolean {
+  let infected = 0;
+  while (infected < rules.epidemicStart && infectInLargestFamily(state, rules, random)) infected++;
+  return infected > 0;
+}
+
+/** Заражает случайного здорового в самой большой семье, где такие есть. false: таких нет. */
+function infectInLargestFamily(state: State, rules: Rules, random: Random): boolean {
   const { family, familySize, familyId, health, queueLength } = state;
   const healthy = new Int32Array(state.cells);
   let chosen = -1;

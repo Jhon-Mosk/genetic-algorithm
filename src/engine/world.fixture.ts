@@ -34,6 +34,7 @@ export const TEST_CONFIG: WorldConfig = {
     remainsDecay: 1,
     familyDistance: 10,
     familyColorShift: 30,
+    epidemicStart: 1,
     sickTurns: 60,
     sickCost: 6,
     infectionDistance: 8,

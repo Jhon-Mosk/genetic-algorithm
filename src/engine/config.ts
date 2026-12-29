@@ -61,6 +61,8 @@ export interface Rules {
   familyDistance: number;
   /** Насколько цвет новой семьи может отойти от прежнего по каждому каналу, в обе стороны. */
   familyColorShift: number;
+  /** Сколько ботов заболевает сразу в начале эпидемии. */
+  epidemicStart: number;
   /** Сколько ходов длится болезнь. */
   sickTurns: number;
   /** Сколько энергии болезнь отнимает за ход. */
@@ -91,7 +93,7 @@ export interface Range {
   max: number;
 }
 
-/** Допустимые значения. Движок отвергает то, что вне пределов. Пределы уточнит этап 2. */
+/** Допустимые значения. Движок отвергает то, что вне пределов. */
 export const LIMITS = {
   seed: { min: 0, max: 0xffff_ffff },
   width: { min: 16, max: 1024 },
@@ -108,7 +110,7 @@ export const LIMITS = {
   rulePercent: { min: 0, max: 100 },
 } as const satisfies Record<string, Range>;
 
-/** Стартовые числа. Окончательные даст этап 2. */
+/** Стартовые числа. Подобраны прогонами `pnpm balance`. */
 export const DEFAULT_CONFIG: WorldConfig = {
   seed: 1,
   width: 400,
@@ -139,6 +141,7 @@ export const DEFAULT_CONFIG: WorldConfig = {
     remainsDecay: 1,
     familyDistance: 10,
     familyColorShift: 30,
+    epidemicStart: 30,
     sickTurns: 60,
     sickCost: 6,
     infectionDistance: 8,
