@@ -14,7 +14,7 @@ export function squaredDistance(width: number, x1: number, y1: number, x2: numbe
 export function strikeMeteorite(state: State, rules: Rules, x: number, y: number, radius: number) {
   const { width, grid } = state;
   // Обе стороны сравнения умножены на 100 в квадрате, чтобы не делить
-  const core = radius * Math.max(0, 100 - rules.meteoriteRim);
+  const core = radius * (100 - rules.meteoriteRim);
   for (let cell = 0; cell < state.cells; cell++) {
     const column = state.columnOf[cell];
     const distance = squaredDistance(width, column, (cell - column) / width, x, y);

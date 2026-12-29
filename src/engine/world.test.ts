@@ -44,7 +44,7 @@ function play(engine: Engine, journal: readonly JournalEntry[], until: number, r
   }
 }
 
-/** Контрольная сумма FNV-1a по снимку и полным сведениям о ботах. */
+/** Контрольная сумма FNV-1a по снимку, уровню моря и полным сведениям о ботах. */
 function checksum(engine: Engine): string {
   const snapshot = createSnapshot(engine.config.width, engine.config.height);
   engine.writeSnapshot(snapshot);
@@ -52,13 +52,20 @@ function checksum(engine: Engine): string {
   const add = (byte: number) => {
     hash = Math.imul(hash ^ byte, 0x0100_0193);
   };
+  const addNumber = (value: number) => {
+    for (let shift = 0; shift < 32; shift += 8) add((value >>> shift) & 255);
+  };
   for (const byte of new Uint8Array(snapshot.buffer)) add(byte);
+  addNumber(snapshot.seaLevel);
   for (const id of snapshot.botId) {
     if (id === 0) continue;
     const bot = engine.inspect(id);
     if (!bot) throw new Error(`Бот ${id} есть в снимке, но не найден`);
     for (const gene of bot.genome) add(gene);
     add(bot.pointer);
+    // В снимке они обрезаны до 65 535
+    addNumber(bot.energy);
+    addNumber(bot.minerals);
   }
   return (hash >>> 0).toString(16);
 }
@@ -196,10 +203,22 @@ describe('проверка входных данных', () => {
       testConfig({ rules: { lightRange: 0 } }),
       testConfig({ rules: { mineralRange: 0 } }),
       testConfig({ rules: { armorCost: 0 } }),
+      testConfig({ rules: { startEnergy: 0 } }),
     ];
     for (const config of broken) expect(() => createEngine(config)).toThrow(RangeError);
     expect(() => createEngine(broken[2])).toThrow('width: нужно целое число от 16 до 1024');
     expect(() => createEngine(testConfig({ rules: { eatCost: 0 } }))).not.toThrow();
+  });
+
+  it('у каждого правила есть верхний предел: у долей 100, у остальных миллион', () => {
+    const percents = ['attackShare', 'giveShare', 'nightLight', 'infectionChance', 'meteoriteRim'];
+    for (const name of Object.keys(TEST_CONFIG.rules)) {
+      const max = percents.includes(name) ? 100 : 1_000_000;
+      const create = (value: number) => () =>
+        createEngine(testConfig({ rules: { [name]: value } }));
+      expect(create(max), name).not.toThrow();
+      expect(create(max + 1), name).toThrow(RangeError);
+    }
   });
 
   it('недопустимое вмешательство: RangeError, мир и журнал прежние', () => {
@@ -246,7 +265,52 @@ describe('проверка входных данных', () => {
   });
 });
 
+describe('журнал', () => {
+  const ACTIONS: Intervention[] = [
+    { type: 'settings', changes: { seaLevel: 100 } },
+    { type: 'meteorite', x: 1, y: 1, radius: 2 },
+    { type: 'epidemic' },
+  ];
+
+  it('записи заморожены на всю глубину', () => {
+    const engine = createEngine(TEST_CONFIG);
+    for (const action of ACTIONS) expect(engine.apply(action)).toBe(true);
+    const world = emptyWorld();
+    world.apply({ type: 'reseed' });
+    for (const entry of [...engine.journal, ...world.journal]) {
+      expect(Object.isFrozen(entry), entry.action.type).toBe(true);
+      expect(Object.isFrozen(entry.action), entry.action.type).toBe(true);
+      if (entry.action.type === 'settings')
+        expect(Object.isFrozen(entry.action.changes)).toBe(true);
+    }
+  });
+
+  it('снаружи не дописать и не стереть, движок дописывает и дальше', () => {
+    const engine = createEngine(TEST_CONFIG);
+    const stolen = () => engine.journal as JournalEntry[];
+    expect(() => stolen().push({ tick: 0, action: { type: 'reseed' } })).toThrow(TypeError);
+    engine.apply(ACTIONS[0]);
+    expect(() => stolen().push({ tick: 0, action: { type: 'reseed' } })).toThrow(TypeError);
+    expect(() => stolen().pop()).toThrow(TypeError);
+    engine.apply(ACTIONS[1]);
+    expect(engine.journal.map((entry) => entry.action)).toEqual(ACTIONS.slice(0, 2));
+  });
+});
+
 describe('история мира', () => {
+  it('сравнение миров замечает уровень моря и запасы сверх 65 535', () => {
+    const sum = (seaLevel: number, energy: number, minerals: number) => {
+      const world = emptyWorld({ live: { seaLevel } });
+      world.placeBot({ x: 5, y: 5, energy, minerals });
+      return checksum(world);
+    };
+    const base = sum(128, 70_000, 70_000);
+    expect(sum(128, 70_000, 70_000)).toBe(base);
+    expect(sum(129, 70_000, 70_000)).not.toBe(base);
+    expect(sum(128, 70_001, 70_000)).not.toBe(base);
+    expect(sum(128, 70_000, 70_001)).not.toBe(base);
+  });
+
   it('одинакова при одном seed и журнале, чтение её не меняет, журнал её повторяет', () => {
     const first = createEngine(BUSY);
     const second = createEngine(BUSY);
@@ -277,7 +341,7 @@ describe('история мира', () => {
     // Сумма меняется, только если намеренно поменяли правила или порядок случайных чисел
     const engine = createEngine(BUSY);
     play(engine, JOURNAL, 2000);
-    expect(checksum(engine)).toBe('a34a2862');
+    expect(checksum(engine)).toBe('128fa4a4');
   });
 
   it('на каждом 100-м ходу боты, клетки и семьи сходятся', () => {

@@ -66,6 +66,15 @@ describe('день и ночь', () => {
     }
   });
 
+  it('полдень на ходу 0 ровно в столбце floor(width / 2) при любой ширине', () => {
+    for (const width of [16, 17, 101, 400, 1023]) {
+      const sun = Array.from({ length: width }, (_, x) => sunAt(x, width, 0, 400));
+      const noon = Math.floor(width / 2);
+      expect(sun[noon], `ширина ${width}`).toBe(255);
+      expect(sun[noon - 1], `ширина ${width}`).toBe(sun[noon + 1]);
+    }
+  });
+
   it('ночь идёт слева направо и обходит карту за dayLength ходов', () => {
     for (let x = 0; x < 400; x += 7) {
       expect(sunAt((x + 50) % 400, 400, 50, 400)).toBe(sunAt(x, 400, 0, 400));

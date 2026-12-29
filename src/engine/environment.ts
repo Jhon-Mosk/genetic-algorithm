@@ -2,11 +2,11 @@ import type { LiveSettings, WorldConfig } from '#/src/engine/config.ts';
 
 const NOON = 255;
 
-/** Солнце в столбце: 0 полночь, 255 полдень. Ночь идёт слева направо. */
+/** Солнце в столбце: 0 полночь, 255 полдень. На ходу 0 полдень в середине, ночь идёт вправо. */
 export function sunAt(x: number, width: number, tick: number, dayLength: number): number {
   const half = width * dayLength;
   const period = 2 * half;
-  const shift = (2 * x - width) * dayLength - 2 * width * (tick % dayLength);
+  const shift = 2 * (x - Math.floor(width / 2)) * dayLength - 2 * width * (tick % dayLength);
   const wrapped = ((shift % period) + period) % period;
   // 0 в полночь, 1 в полдень. Дальше сглаживание вместо синуса: синус в браузерах разный
   const t = 1 - Math.min(wrapped, period - wrapped) / half;

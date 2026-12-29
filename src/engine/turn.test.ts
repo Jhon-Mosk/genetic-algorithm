@@ -62,6 +62,36 @@ describe('ход мира', () => {
     expect(alive(world, child.id).age).toBe(1);
   });
 
+  describe('новорождённый занял место бота, убитого в этом же ходу до его очереди', () => {
+    /** Первый съедает третьего, потом второй делится: потомку достаётся место третьего. */
+    function replaceVictim(sick: boolean) {
+      const world = emptyWorld({ rules: { infectionChance: 0 } });
+      const hunter = world.placeBot(actor(COMMANDS.eat));
+      const parent = world.placeBot({ x: 10, y: 10, genome: [COMMANDS.divide] });
+      const victim = world.placeBot(neighbor());
+      if (sick) for (let i = 0; i < 3; i++) world.apply({ type: 'epidemic' });
+      expect(world.stats().sick).toBe(sick ? 3 : 0);
+      world.step();
+      expect(world.inspect(victim)).toBeNull();
+      const bots = allBots(world);
+      expect(bots.map((bot) => bot.id)).toEqual([hunter, parent, victim + 1]);
+      return { world, child: bots[2] };
+    }
+
+    it('в этом ходу он не ходит, в следующем ходит один раз', () => {
+      const { world, child } = replaceVictim(false);
+      expect(child).toMatchObject({ age: 0, energy: 175, pointer: 0 });
+      world.step();
+      expect(alive(world, child.id).age).toBe(1);
+    });
+
+    it('болезнь убитого ему не достаётся, больных на одного меньше', () => {
+      const { world, child } = replaceVictim(true);
+      expect(child.health).toBe(HEALTH.healthy);
+      expect(world.stats()).toMatchObject({ population: 3, sick: 2 });
+    });
+  });
+
   it('останки теряют remainsDecay за ход и на нуле исчезают', () => {
     const world = emptyWorld({ rules: { remainsDecay: 4 } });
     world.placeRemains(3, 3, 9);
@@ -695,6 +725,17 @@ describe('семья', () => {
     world.step();
     const grandchild = allBots(world).find((bot) => bot.age === 0 && bot.family === child.family);
     expect(grandchild).toBeDefined();
+  });
+
+  it('места исчезнувших семей достаются новым: семей за историю больше, чем клеток', () => {
+    const world = emptyWorld({ rules: { remainsEnergy: 0 } });
+    const first = alive(world, world.placeBot({ x: 0, y: 0, energy: 1 })).family;
+    for (let i = 1; i <= 600; i++) {
+      world.step();
+      expect(world.stats()).toMatchObject({ population: 0, families: 0, remains: 0 });
+      const id = world.placeBot({ x: 0, y: 0, energy: 1 });
+      expect(alive(world, id).family).toBe(first + i);
+    }
   });
 
   it('исчезает с последним членом, номер не используется снова', () => {

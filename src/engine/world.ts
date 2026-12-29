@@ -48,7 +48,8 @@ export interface BotSetup {
 export class World implements Engine {
   readonly config: Readonly<WorldConfig>;
   readonly terrain: Terrain;
-  readonly journal: JournalEntry[] = [];
+  /** При записи заменяется новым замороженным массивом: отданный наружу изменить нельзя. */
+  journal: readonly JournalEntry[] = Object.freeze([]);
   tick = 0;
 
   private readonly live: LiveSettings;
@@ -92,7 +93,8 @@ export class World implements Engine {
   apply(action: Intervention): boolean {
     const checked = checkIntervention(action, this.config);
     if (!this.perform(checked)) return false;
-    this.journal.push({ tick: this.tick, action: checked });
+    const entry = Object.freeze({ tick: this.tick, action: checked });
+    this.journal = Object.freeze([...this.journal, entry]);
     return true;
   }
 

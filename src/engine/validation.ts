@@ -10,8 +10,16 @@ import type { Intervention } from '#/src/engine/engine.ts';
 
 const LIVE_NAMES = Object.keys(DEFAULT_CONFIG.live) as (keyof LiveSettings)[];
 const RULE_NAMES = Object.keys(DEFAULT_CONFIG.rules) as (keyof Rules)[];
-/** На эти числа движок делит. */
+const PERCENTS: ReadonlySet<keyof Rules> = new Set<keyof Rules>([
+  'attackShare',
+  'giveShare',
+  'nightLight',
+  'infectionChance',
+  'meteoriteRim',
+]);
+/** Первый бот должен родиться живым, на остальные числа движок делит. */
 const AT_LEAST_ONE: ReadonlySet<keyof Rules> = new Set<keyof Rules>([
+  'startEnergy',
   'dayLength',
   'lightRange',
   'mineralRange',
@@ -34,8 +42,9 @@ export function checkConfig(config: WorldConfig): WorldConfig {
   for (const name of LIVE_NAMES) live[name] = checkLimit(name, config.live[name]);
   const rules = {} as Rules;
   for (const name of RULE_NAMES) {
-    const min = AT_LEAST_ONE.has(name) ? 1 : 0;
-    rules[name] = checkInteger(name, config.rules[name], { min, max: Number.MAX_SAFE_INTEGER });
+    const { min, max } = PERCENTS.has(name) ? LIMITS.rulePercent : LIMITS.rule;
+    const range = { min: AT_LEAST_ONE.has(name) ? 1 : min, max };
+    rules[name] = checkInteger(name, config.rules[name], range);
   }
   return Object.freeze({
     seed: checkLimit('seed', config.seed),
@@ -47,7 +56,7 @@ export function checkConfig(config: WorldConfig): WorldConfig {
   });
 }
 
-/** Проверяет вмешательство и возвращает копию для журнала. */
+/** Проверяет вмешательство и возвращает замороженную копию для журнала. */
 export function checkIntervention(action: Intervention, config: WorldConfig): Intervention {
   switch (action.type) {
     case 'settings': {
@@ -57,18 +66,18 @@ export function checkIntervention(action: Intervention, config: WorldConfig): In
         if (!name) throw new RangeError(`Неизвестная настройка: ${key}`);
         changes[name] = checkLimit(name, value);
       }
-      return { type: 'settings', changes };
+      return Object.freeze({ type: 'settings', changes: Object.freeze(changes) });
     }
     case 'meteorite':
-      return {
+      return Object.freeze({
         type: 'meteorite',
         x: checkInteger('x', action.x, { min: 0, max: config.width - 1 }),
         y: checkInteger('y', action.y, { min: 0, max: config.height - 1 }),
         radius: checkLimit('meteoriteRadius', action.radius),
-      };
+      });
     case 'epidemic':
     case 'reseed':
-      return { type: action.type };
+      return Object.freeze({ type: action.type });
     default:
       throw new RangeError(`Неизвестное вмешательство: ${(action as { type: unknown }).type}`);
   }

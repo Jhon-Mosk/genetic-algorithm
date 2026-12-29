@@ -204,9 +204,8 @@ export class BotTurns {
   private give(slot: number, other: number) {
     const { energy, minerals } = this.state;
     const { giveShare, maxMinerals } = this.config.rules;
-    const percent = Math.min(giveShare, 100);
-    this.transfer(energy, slot, other, Math.floor((energy[slot] * percent) / 100));
-    const part = Math.floor((minerals[slot] * percent) / 100);
+    this.transfer(energy, slot, other, Math.floor((energy[slot] * giveShare) / 100));
+    const part = Math.floor((minerals[slot] * giveShare) / 100);
     this.transfer(minerals, slot, other, Math.min(part, maxMinerals - minerals[other]));
   }
 
