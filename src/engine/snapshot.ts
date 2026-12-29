@@ -7,6 +7,8 @@ export const HEALTH = { healthy: 0, sick: 1, immune: 2 } as const;
 /** Порядок источников энергии в Snapshot.diet. */
 export const DIET = { light: 0, minerals: 1, remains: 2, prey: 3 } as const;
 export const DIET_CHANNELS = 4;
+/** Каналы Snapshot.familyColor: красный, зелёный, синий, непрозрачность. */
+export const COLOR_CHANNELS = 4;
 
 /**
  * Направления 0–7: 0 вверх, дальше по часовой стрелке. Сдвиг по x и y для каждого.
@@ -75,6 +77,11 @@ export interface Snapshot {
    * 0–255. Все нули: ещё ничего не ел. Подходит как готовая текстура RGBA.
    */
   readonly diet: Uint8Array<ArrayBuffer>;
+  /**
+   * Цвет семьи: RGBA, по 4 числа на клетку, непрозрачность у бота всегда 255. У родственных
+   * семей оттенки близкие. Подходит как готовая текстура.
+   */
+  readonly familyColor: Uint8Array<ArrayBuffer>;
 }
 
 /** Рельеф. За жизнь мира не меняется, передаётся отрисовке один раз. */
@@ -85,8 +92,8 @@ export interface Terrain {
   readonly elevation: Uint8Array<ArrayBuffer>;
 }
 
-/** Байт на клетку: 3 массива по 4 байта, 2 по 2, 3 по 1 и diet. */
-const BYTES_PER_CELL = 3 * 4 + 2 * 2 + 3 + DIET_CHANNELS;
+/** Байт на клетку: 3 массива по 4 байта, 2 по 2, 3 по 1, diet и familyColor. */
+const BYTES_PER_CELL = 3 * 4 + 2 * 2 + 3 + DIET_CHANNELS + COLOR_CHANNELS;
 
 /** Создаёт пустой снимок. Движок заполняет его через Engine.writeSnapshot. */
 export function createSnapshot(width: number, height: number): Snapshot {
@@ -116,5 +123,6 @@ export function createSnapshot(width: number, height: number): Snapshot {
     direction: new Uint8Array(buffer, take(cells), cells),
     health: new Uint8Array(buffer, take(cells), cells),
     diet: new Uint8Array(buffer, take(cells * DIET_CHANNELS), cells * DIET_CHANNELS),
+    familyColor: new Uint8Array(buffer, take(cells * COLOR_CHANNELS), cells * COLOR_CHANNELS),
   };
 }

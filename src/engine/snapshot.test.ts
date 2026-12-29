@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSnapshot, DIET_CHANNELS } from '#/src/engine/index.ts';
+import { COLOR_CHANNELS, createSnapshot, DIET_CHANNELS } from '#/src/engine/index.ts';
 
 const arraysOf = (snapshot: object) =>
   Object.values(snapshot).filter((value) => ArrayBuffer.isView(value));
@@ -11,7 +11,7 @@ describe('снимок мира', () => {
       .map((array) => [array.byteOffset, array.byteOffset + array.byteLength])
       .sort((a, b) => a[0] - b[0]);
 
-    expect(ranges).toHaveLength(9);
+    expect(ranges).toHaveLength(10);
     let end = 0;
     for (const [from, to] of ranges) {
       expect(from).toBe(end);
@@ -20,11 +20,12 @@ describe('снимок мира', () => {
     expect(end).toBe(snapshot.buffer.byteLength);
   });
 
-  it('на клетку приходится одно значение, у питания четыре', () => {
-    const { botId, cell, diet } = createSnapshot(17, 19);
+  it('на клетку приходится одно значение, у питания и цвета семьи четыре', () => {
+    const { botId, cell, diet, familyColor } = createSnapshot(17, 19);
     expect(botId).toHaveLength(17 * 19);
     expect(cell).toHaveLength(17 * 19);
     expect(diet).toHaveLength(17 * 19 * DIET_CHANNELS);
+    expect(familyColor).toHaveLength(17 * 19 * COLOR_CHANNELS);
   });
 
   it('передаётся в другой поток без копирования и сохраняет данные', () => {

@@ -25,6 +25,10 @@ export interface Rules {
   attackGain: number;
   /** Доля энергии жертвы, которая достаётся хищнику, %. */
   attackShare: number;
+  /** Потомок основывает новую семью, если его геном отличается от генома основателя больше чем на столько чисел. */
+  familyDistance: number;
+  /** Насколько цвет новой семьи может отойти от прежнего по каждому каналу, в обе стороны. */
+  familyColorShift: number;
 }
 
 /** Всё, что задаётся до запуска. Вместе с журналом полностью определяет историю мира. */
@@ -71,5 +75,7 @@ export const DEFAULT_CONFIG: WorldConfig = {
     divideCost: 150,
     attackGain: 100,
     attackShare: 50,
+    familyDistance: 10,
+    familyColorShift: 30,
   },
 };
