@@ -99,6 +99,26 @@ describe('эпидемия', () => {
     expect(world.journal).toHaveLength(3);
   });
 
+  it('сразу заболевают epidemicStart ботов: сначала самая большая семья, потом следующая', () => {
+    const world = emptyWorld({ rules: { epidemicStart: 4 } });
+    const small = world.placeBot({ x: 0, y: 0 });
+    const a = world.placeBot({ x: 0, y: 4 });
+    const large = [a, ...[3, 6].map((x) => world.placeBot({ x, y: 4, relativeOf: a }))];
+    const b = world.placeBot({ x: 0, y: 8 });
+    const middle = [b, world.placeBot({ x: 3, y: 8, relativeOf: b })];
+    expect(world.apply({ type: 'epidemic' })).toBe(true);
+    const sick = sickIds(world);
+    expect(sick).toHaveLength(4);
+    expect(sick).toEqual(expect.arrayContaining(large));
+    expect(middle.filter((id) => sick.includes(id))).toHaveLength(1);
+    expect(world.journal).toHaveLength(1);
+
+    // Здоровых меньше, чем epidemicStart: заболевают все, кто остался
+    expect(world.apply({ type: 'epidemic' })).toBe(true);
+    expect(sickIds(world)).toEqual(expect.arrayContaining([small, ...middle, ...large]));
+    expect(world.apply({ type: 'epidemic' })).toBe(false);
+  });
+
   it('больной платит sickCost, выздоравливает через sickTurns и больше не болеет', () => {
     const world = emptyWorld({ rules: { sickTurns: 3 } });
     const id = world.placeBot({ x: 5, y: 5 });

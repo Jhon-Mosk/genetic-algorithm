@@ -17,9 +17,10 @@ const PERCENTS: ReadonlySet<keyof Rules> = new Set<keyof Rules>([
   'infectionChance',
   'meteoriteRim',
 ]);
-/** Первый бот должен родиться живым, на остальные числа движок делит. */
+/** Первый бот рождается живым, эпидемия кого-то заражает, на остальные числа движок делит. */
 const AT_LEAST_ONE: ReadonlySet<keyof Rules> = new Set<keyof Rules>([
   'startEnergy',
+  'epidemicStart',
   'dayLength',
   'lightRange',
   'mineralRange',

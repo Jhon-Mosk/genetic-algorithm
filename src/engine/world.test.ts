@@ -204,6 +204,7 @@ describe('проверка входных данных', () => {
       testConfig({ rules: { mineralRange: 0 } }),
       testConfig({ rules: { armorCost: 0 } }),
       testConfig({ rules: { startEnergy: 0 } }),
+      testConfig({ rules: { epidemicStart: 0 } }),
     ];
     for (const config of broken) expect(() => createEngine(config)).toThrow(RangeError);
     expect(() => createEngine(broken[2])).toThrow('width: нужно целое число от 16 до 1024');
