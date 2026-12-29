@@ -9,6 +9,9 @@
   "engines": {
     "node": ">=26"
   },
+  "imports": {
+    "#/*": "./*"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

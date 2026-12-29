@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG } from '../engine/index.ts';
+import { DEFAULT_CONFIG } from '#/src/engine/index.ts';
 
 /** Заглушка этапа 0: показывает, что сборка и контракт движка работают. */
 export function App() {

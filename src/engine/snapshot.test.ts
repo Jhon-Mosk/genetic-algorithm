@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSnapshot, DIET_CHANNELS } from './index.ts';
+import { createSnapshot, DIET_CHANNELS } from '#/src/engine/index.ts';
 
 const arraysOf = (snapshot: object) =>
   Object.values(snapshot).filter((value) => ArrayBuffer.isView(value));

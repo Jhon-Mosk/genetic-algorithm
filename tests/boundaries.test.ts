@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = resolve(import.meta.dirname, '../src');
@@ -42,11 +42,13 @@ describe('границы папок', () => {
       for (const { file, code } of sources(folder)) {
         for (const target of importsOf(code)) {
           const label = `${relative(SRC, file)} → ${target}`;
-          if (!target.startsWith('.')) {
+          expect(target.startsWith('.'), `${label}: импорт только от корня, #/src/...`).toBe(false);
+          if (!target.startsWith('#/')) {
             expect(folder, `${label}: движку пакеты запрещены`).not.toBe('engine');
             continue;
           }
-          const [top, ...rest] = relative(SRC, resolve(dirname(file), target)).split(sep);
+          const [root, top, ...rest] = target.slice(2).split('/');
+          expect(root, `${label}: импорт только из src`).toBe('src');
           if (top === folder) continue;
           expect(allowed, label).toContain(top);
           expect(rest.join('/'), `${label}: снаружи доступен только index.ts`).toBe('index.ts');

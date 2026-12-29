@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { COMMANDS, DEFAULT_CONFIG, GENOME_LENGTH, LIMITS } from './index.ts';
+import { COMMANDS, DEFAULT_CONFIG, GENOME_LENGTH, LIMITS } from '#/src/engine/index.ts';
 
 it('стартовые настройки целые и лежат в допустимых пределах', () => {
   const { seed, width, height, turnCost, live } = DEFAULT_CONFIG;

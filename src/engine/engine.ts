@@ -1,5 +1,5 @@
-import type { LiveSettings, WorldConfig } from './config.ts';
-import type { Snapshot, Terrain, WorldStats } from './snapshot.ts';
+import type { LiveSettings, WorldConfig } from '#/src/engine/config.ts';
+import type { Snapshot, Terrain, WorldStats } from '#/src/engine/snapshot.ts';
 
 /** Вмешательство человека. Обычный объект из чисел и строк: годится для JSON и postMessage. */
 export type Intervention =
