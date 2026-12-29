@@ -1,0 +1,3 @@
+allowBuilds:
+  # ставит git-хуки из lefthook.yml
+  lefthook: true
