@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.env
+links.md
+
+# код из видео, лицензия не указана: не публиковать
+/evolyutsia/
