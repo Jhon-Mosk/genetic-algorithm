@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2025", "WebWorker"],
+    "outDir": "./node_modules/.cache/tsc/worker",
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/worker.tsbuildinfo"
+  },
+  "include": ["src/worker"],
+  "exclude": ["src/**/*.test.ts"],
+  "references": [{ "path": "./tsconfig.engine.json" }]
+}

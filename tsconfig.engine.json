@@ -1,0 +1,11 @@
+{
+  // Движок: ни DOM, ни Node в типах нет намеренно
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2025"],
+    "outDir": "./node_modules/.cache/tsc/engine",
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/engine.tsbuildinfo"
+  },
+  "include": ["src/engine"],
+  "exclude": ["src/**/*.test.ts"]
+}
