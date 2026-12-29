@@ -21,6 +21,7 @@
     "types": "tsc -b",
     "test": "vitest run",
     "bench": "node tools/bench.ts",
+    "balance": "node tools/balance/run.ts",
     "check": "pnpm lint && pnpm types && pnpm test && pnpm build"
   },
   "dependencies": {

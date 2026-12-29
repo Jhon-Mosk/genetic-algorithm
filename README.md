@@ -32,6 +32,7 @@ pnpm install
 pnpm dev      # открыть адрес из вывода
 pnpm check    # стиль, типы, тесты, сборка
 pnpm bench    # скорость движка
+pnpm balance  # прогон многих миров без графики, параметры: pnpm balance --help
 ```
 
 ## Эксперимент с ИИ
