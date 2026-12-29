@@ -11,7 +11,7 @@ describe('снимок мира', () => {
       .map((array) => [array.byteOffset, array.byteOffset + array.byteLength])
       .sort((a, b) => a[0] - b[0]);
 
-    expect(ranges).toHaveLength(10);
+    expect(ranges).toHaveLength(11);
     let end = 0;
     for (const [from, to] of ranges) {
       expect(from).toBe(end);
@@ -20,12 +20,13 @@ describe('снимок мира', () => {
     expect(end).toBe(snapshot.buffer.byteLength);
   });
 
-  it('на клетку приходится одно значение, у питания и цвета семьи четыре', () => {
-    const { botId, cell, diet, familyColor } = createSnapshot(17, 19);
+  it('на клетку одно значение, у питания и цвета семьи четыре, солнце по столбцам', () => {
+    const { botId, cell, diet, familyColor, daylight } = createSnapshot(17, 19);
     expect(botId).toHaveLength(17 * 19);
     expect(cell).toHaveLength(17 * 19);
     expect(diet).toHaveLength(17 * 19 * DIET_CHANNELS);
     expect(familyColor).toHaveLength(17 * 19 * COLOR_CHANNELS);
+    expect(daylight).toHaveLength(17);
   });
 
   it('передаётся в другой поток без копирования и сохраняет данные', () => {

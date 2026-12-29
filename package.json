@@ -20,6 +20,7 @@
     "format": "biome check --write",
     "types": "tsc -b",
     "test": "vitest run",
+    "bench": "node tools/bench.ts",
     "check": "pnpm lint && pnpm types && pnpm test && pnpm build"
   },
   "dependencies": {

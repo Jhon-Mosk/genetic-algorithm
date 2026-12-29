@@ -37,7 +37,7 @@ export interface WorldStats {
 /**
  * Снимок мира: всё, что знает отрисовка. Отрисовка его только читает.
  *
- * Массивы лежат по клеткам, индекс: y * width + x. Все они смотрят в один `buffer`, поэтому
+ * Массивы лежат по клеткам, индекс: y * width + x, только daylight по столбцам. Все они смотрят в один `buffer`, поэтому
  * снимок передаётся между потоками без копирования: postMessage(snapshot, [snapshot.buffer]).
  * Отданный снимок у отправителя больше не читается; получатель возвращает его тем же способом,
  * и движок заполняет его снова.
@@ -53,14 +53,12 @@ export interface Snapshot {
   tick: number;
   /** Текущий уровень моря, сравнивать с Terrain.elevation. */
   seaLevel: number;
-  /** Освещённость от 0 (ночь) до 1 (день). */
-  daylight: number;
   stats: WorldStats;
 
   /** Номер бота, 0: бота нет. За жизнь не меняется, у умерших не используется повторно. */
-  readonly botId: Uint32Array<ArrayBuffer>;
+  readonly botId: Float64Array<ArrayBuffer>;
   /** Номер семьи, у бота всегда больше 0. */
-  readonly family: Uint32Array<ArrayBuffer>;
+  readonly family: Float64Array<ArrayBuffer>;
   /** Возраст в ходах. */
   readonly age: Uint32Array<ArrayBuffer>;
   /** Энергия бота или останков. */
@@ -82,6 +80,9 @@ export interface Snapshot {
    * семей оттенки близкие. Подходит как готовая текстура.
    */
   readonly familyColor: Uint8Array<ArrayBuffer>;
+
+  /** Солнце по столбцам, индекс x: 0 полночь, 255 полдень. Ночь идёт по карте волной. */
+  readonly daylight: Uint8Array<ArrayBuffer>;
 }
 
 /** Рельеф. За жизнь мира не меняется, передаётся отрисовке один раз. */
@@ -92,14 +93,14 @@ export interface Terrain {
   readonly elevation: Uint8Array<ArrayBuffer>;
 }
 
-/** Байт на клетку: 3 массива по 4 байта, 2 по 2, 3 по 1, diet и familyColor. */
-const BYTES_PER_CELL = 3 * 4 + 2 * 2 + 3 + DIET_CHANNELS + COLOR_CHANNELS;
+/** Байт на клетку: 2 массива по 8 байт (номера: 32 бит хватает лишь на полсуток), 1 по 4, 2 по 2, 3 по 1, diet и familyColor. */
+const BYTES_PER_CELL = 2 * 8 + 4 + 2 * 2 + 3 + DIET_CHANNELS + COLOR_CHANNELS;
 
 /** Создаёт пустой снимок. Движок заполняет его через Engine.writeSnapshot. */
 export function createSnapshot(width: number, height: number): Snapshot {
   const cells = width * height;
-  const buffer = new ArrayBuffer(cells * BYTES_PER_CELL);
-  // Сначала широкие типы: иначе начало массива не попадёт на границу 4 или 2 байт.
+  const buffer = new ArrayBuffer(cells * BYTES_PER_CELL + width);
+  // Сначала широкие типы: иначе начало массива не попадёт на границу 8, 4 или 2 байт.
   let offset = 0;
   const take = (bytes: number) => {
     const start = offset;
@@ -112,10 +113,9 @@ export function createSnapshot(width: number, height: number): Snapshot {
     buffer,
     tick: 0,
     seaLevel: 0,
-    daylight: 0,
     stats: { population: 0, remains: 0, families: 0, sick: 0, byDiet: [0, 0, 0, 0] },
-    botId: new Uint32Array(buffer, take(cells * 4), cells),
-    family: new Uint32Array(buffer, take(cells * 4), cells),
+    botId: new Float64Array(buffer, take(cells * 8), cells),
+    family: new Float64Array(buffer, take(cells * 8), cells),
     age: new Uint32Array(buffer, take(cells * 4), cells),
     energy: new Uint16Array(buffer, take(cells * 2), cells),
     minerals: new Uint16Array(buffer, take(cells * 2), cells),
@@ -124,5 +124,6 @@ export function createSnapshot(width: number, height: number): Snapshot {
     health: new Uint8Array(buffer, take(cells), cells),
     diet: new Uint8Array(buffer, take(cells * DIET_CHANNELS), cells * DIET_CHANNELS),
     familyColor: new Uint8Array(buffer, take(cells * COLOR_CHANNELS), cells * COLOR_CHANNELS),
+    daylight: new Uint8Array(buffer, take(width), width),
   };
 }
