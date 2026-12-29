@@ -59,7 +59,7 @@ export class State {
   readonly columnOf: Uint16Array;
 
   // Боты. id равен 0 у свободного места. Энергия в Float64: в пределах правил не переполнится
-  readonly id: Uint32Array;
+  readonly id: Float64Array;
   readonly cell: Int32Array;
   readonly energy: Float64Array;
   readonly minerals: Float64Array;
@@ -73,7 +73,7 @@ export class State {
   readonly family: Int32Array;
 
   // Семьи
-  readonly familyId: Uint32Array;
+  readonly familyId: Float64Array;
   readonly familySize: Int32Array;
   readonly familyColor: Uint8Array;
   readonly founderGenome: Uint8Array;
@@ -83,7 +83,7 @@ export class State {
    * с id места: место свободно или занято другим.
    */
   readonly queueSlot: Int32Array;
-  readonly queueId: Uint32Array;
+  readonly queueId: Float64Array;
   queueLength = 0;
 
   population = 0;
@@ -105,7 +105,7 @@ export class State {
     this.remainsEnergy = new Float64Array(cells);
     this.columnOf = Uint16Array.from({ length: cells }, (_, cell) => cell % width);
 
-    this.id = new Uint32Array(cells);
+    this.id = new Float64Array(cells);
     this.cell = new Int32Array(cells);
     this.energy = new Float64Array(cells);
     this.minerals = new Float64Array(cells);
@@ -119,7 +119,7 @@ export class State {
     this.family = new Int32Array(cells);
     this.freeSlots = new FreePlaces(cells);
 
-    this.familyId = new Uint32Array(cells);
+    this.familyId = new Float64Array(cells);
     this.familySize = new Int32Array(cells);
     this.familyColor = new Uint8Array(cells * COLOR_CHANNELS);
     this.founderGenome = new Uint8Array(cells * GENOME_LENGTH);
@@ -127,7 +127,7 @@ export class State {
 
     // За ход бот делится не больше двух раз: командой и от избытка энергии
     this.queueSlot = new Int32Array(cells * 3);
-    this.queueId = new Uint32Array(cells * 3);
+    this.queueId = new Float64Array(cells * 3);
   }
 
   /** Соседняя клетка или WALL. По горизонтали поле замкнуто. */

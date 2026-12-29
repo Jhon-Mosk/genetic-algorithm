@@ -337,11 +337,28 @@ describe('история мира', () => {
     expect(checksum(first)).not.toBe(checksum(second));
   });
 
+  it('номера ботов и семей не ломаются после 2^32', () => {
+    const world = emptyWorld();
+    const { state } = world as unknown as { state: { lastBotId: number; lastFamilyId: number } };
+    state.lastBotId = 2 ** 32 - 2;
+    state.lastFamilyId = 2 ** 32 - 2;
+    const expected = [2 ** 32 - 1, 2 ** 32, 2 ** 32 + 1];
+
+    expect([2, 6, 10].map((x) => world.placeBot({ x, y: 5 }))).toEqual(expected);
+    world.step();
+
+    expect(allBots(world).map((bot) => bot.id)).toEqual(expected);
+    expect(allBots(world).map((bot) => bot.family)).toEqual(expected);
+    const { botId, family } = snapshotOf(world);
+    expect([...botId].filter((id) => id > 0)).toEqual(expected);
+    expect([...family].filter((id) => id > 0)).toEqual(expected);
+  });
+
   it('контрольная сумма: правила не изменились случайно', () => {
     // Сумма меняется, только если намеренно поменяли правила или порядок случайных чисел
     const engine = createEngine(BUSY);
     play(engine, JOURNAL, 2000);
-    expect(checksum(engine)).toBe('128fa4a4');
+    expect(checksum(engine)).toBe('e0bdba6b');
   });
 
   it('на каждом 100-м ходу боты, клетки и семьи сходятся', () => {

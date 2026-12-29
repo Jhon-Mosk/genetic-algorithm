@@ -56,9 +56,9 @@ export interface Snapshot {
   stats: WorldStats;
 
   /** Номер бота, 0: бота нет. За жизнь не меняется, у умерших не используется повторно. */
-  readonly botId: Uint32Array<ArrayBuffer>;
+  readonly botId: Float64Array<ArrayBuffer>;
   /** Номер семьи, у бота всегда больше 0. */
-  readonly family: Uint32Array<ArrayBuffer>;
+  readonly family: Float64Array<ArrayBuffer>;
   /** Возраст в ходах. */
   readonly age: Uint32Array<ArrayBuffer>;
   /** Энергия бота или останков. */
@@ -93,14 +93,14 @@ export interface Terrain {
   readonly elevation: Uint8Array<ArrayBuffer>;
 }
 
-/** Байт на клетку: 3 массива по 4 байта, 2 по 2, 3 по 1, diet и familyColor. */
-const BYTES_PER_CELL = 3 * 4 + 2 * 2 + 3 + DIET_CHANNELS + COLOR_CHANNELS;
+/** Байт на клетку: 2 массива по 8 байт (номера: 32 бит хватает лишь на полсуток), 1 по 4, 2 по 2, 3 по 1, diet и familyColor. */
+const BYTES_PER_CELL = 2 * 8 + 4 + 2 * 2 + 3 + DIET_CHANNELS + COLOR_CHANNELS;
 
 /** Создаёт пустой снимок. Движок заполняет его через Engine.writeSnapshot. */
 export function createSnapshot(width: number, height: number): Snapshot {
   const cells = width * height;
   const buffer = new ArrayBuffer(cells * BYTES_PER_CELL + width);
-  // Сначала широкие типы: иначе начало массива не попадёт на границу 4 или 2 байт.
+  // Сначала широкие типы: иначе начало массива не попадёт на границу 8, 4 или 2 байт.
   let offset = 0;
   const take = (bytes: number) => {
     const start = offset;
@@ -114,8 +114,8 @@ export function createSnapshot(width: number, height: number): Snapshot {
     tick: 0,
     seaLevel: 0,
     stats: { population: 0, remains: 0, families: 0, sick: 0, byDiet: [0, 0, 0, 0] },
-    botId: new Uint32Array(buffer, take(cells * 4), cells),
-    family: new Uint32Array(buffer, take(cells * 4), cells),
+    botId: new Float64Array(buffer, take(cells * 8), cells),
+    family: new Float64Array(buffer, take(cells * 8), cells),
     age: new Uint32Array(buffer, take(cells * 4), cells),
     energy: new Uint16Array(buffer, take(cells * 2), cells),
     minerals: new Uint16Array(buffer, take(cells * 2), cells),
