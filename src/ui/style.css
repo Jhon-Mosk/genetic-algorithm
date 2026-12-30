@@ -112,6 +112,10 @@ legend {
   margin: 0 6px 6px 0;
 }
 
+.presets .random {
+  border-style: dashed;
+}
+
 .fields {
   display: grid;
   grid-template-columns: 1fr 1fr;

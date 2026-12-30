@@ -7,6 +7,7 @@ import {
   matchesPreset,
   NUMBER_FIELDS,
   PRESETS,
+  randomize,
   SIZES,
   type Size,
 } from '#/src/ui/setup.ts';
@@ -78,6 +79,9 @@ export function Setup({ form, onChange, onStart }: Props) {
               {name}
             </button>
           ))}
+          <button type="button" className="random" onClick={() => onChange(randomize(form))}>
+            Случайно
+          </button>
         </fieldset>
         <div className="fields">
           {field(seed)}

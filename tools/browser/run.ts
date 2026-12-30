@@ -108,6 +108,10 @@ async function play(browser: Browser, url: string, out: string, width: number, h
   for (const name of ['Архипелаг', 'Тусклое солнце', 'Бурные мутации', 'Суровый мир']) {
     await button(page, name).click();
   }
+  await button(page, 'Случайно').click();
+  expect(await button(page, 'Запустить').isEnabled(), 'случайные настройки не проходят проверку');
+  await shot('02-случайно');
+  await page.getByLabel('Номер карты').fill('1');
   await button(page, 'Обычный мир').click();
   await button(page, 'Запустить').click();
   await waitTick(page, 1);

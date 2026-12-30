@@ -6,6 +6,7 @@ import {
   DEFAULT_FORM,
   matchesPreset,
   PRESETS,
+  randomize,
   SIZES,
   type Size,
 } from '#/src/ui/setup.ts';
@@ -35,6 +36,28 @@ describe('наборы настроек', () => {
     });
     expect(matchesPreset(form, { seaLevel: 150 })).toBe(true);
     expect(matchesPreset(form, {})).toBe(false);
+  });
+});
+
+describe('случайные настройки', () => {
+  it('меняют номер карты и все числа, размер не трогают', () => {
+    const form = randomize({ ...DEFAULT_FORM, size: 'small' }, () => 0.999_999_999_99);
+    expect(form).toEqual({
+      size: 'small',
+      seed: '4294967295',
+      seaLevel: '150',
+      light: '200',
+      minerals: '250',
+      mutationChance: '90',
+      turnCost: '5',
+    });
+    expect(randomize(form, () => 0)).toMatchObject({ seed: '0', seaLevel: '100', turnCost: '1' });
+  });
+
+  it('всегда проходят проверку полей', () => {
+    for (let i = 0; i < 200; i++) {
+      expect(checkForm(randomize(DEFAULT_FORM)).config).not.toBeNull();
+    }
   });
 });
 

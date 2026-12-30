@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, LIMITS, type WorldConfig } from '#/src/engine/index.ts';
+import { DEFAULT_CONFIG, LIMITS, type Range, type WorldConfig } from '#/src/engine/index.ts';
 
 export const SIZES = {
   small: { label: 'Маленький 200×120', width: 200, height: 120 },
@@ -47,6 +47,26 @@ export function applyPreset(form: Form, changes: Settings): Form {
     mutationChance: String(settings.mutationChance),
     turnCost: String(settings.turnCost),
   };
+}
+
+/** Откуда берутся случайные числа. Уже, чем LIMITS: у пределов жизнь гаснет сразу. */
+export const RANDOM_RANGES: Readonly<Record<NumberField, Range>> = {
+  seed: LIMITS.seed,
+  seaLevel: { min: 100, max: 150 },
+  light: { min: 60, max: 200 },
+  minerals: { min: 50, max: 250 },
+  mutationChance: { min: 5, max: 90 },
+  turnCost: { min: 1, max: 5 },
+};
+
+/** Случайные номер карты и все числа. Размер остаётся выбранным: от него зависит скорость. */
+export function randomize(form: Form, random: () => number = Math.random): Form {
+  const next = { ...form };
+  for (const { name } of NUMBER_FIELDS) {
+    const { min, max } = RANDOM_RANGES[name];
+    next[name] = String(min + Math.floor(random() * (max - min + 1)));
+  }
+  return next;
 }
 
 export function matchesPreset(form: Form, changes: Settings): boolean {
