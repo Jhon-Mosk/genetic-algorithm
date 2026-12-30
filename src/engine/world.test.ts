@@ -120,6 +120,38 @@ describe('начало и повторное заселение', () => {
     expect(alive(equal, 1)).toMatchObject({ x: 8, y: 6 });
   });
 
+  it('выбирает самый большой освещённый участок, а не ближний островок', () => {
+    // Островок из одной светлой клетки в центре, участок из трёх потусклее через край карты
+    const land = [
+      [15, 2],
+      [0, 3],
+      [1, 3],
+    ];
+    const world = seededWorld({
+      elevation: (x, y) => {
+        if (x === 8 && y === 8) return 128;
+        if (land.some(([a, b]) => a === x && b === y)) return x === 0 ? 140 : 150;
+        return BARREN;
+      },
+    });
+    expect(alive(world, 1)).toMatchObject({ x: 0, y: 3 });
+  });
+
+  it('верхний и нижний край карты участок не соединяют', () => {
+    const land = [
+      [3, 0],
+      [3, 15],
+      [3, 14],
+      [12, 7],
+      [12, 8],
+      [12, 9],
+    ];
+    const world = seededWorld({
+      elevation: (x, y) => (land.some(([a, b]) => a === x && b === y) ? 128 : BARREN),
+    });
+    expect(alive(world, 1)).toMatchObject({ x: 12, y: 8 });
+  });
+
   it('без суши со светом встаёт в центр', () => {
     expect(alive(seededWorld({ elevation: 0 }), 1)).toMatchObject({ x: 8, y: 8 });
     expect(alive(seededWorld({ elevation: BARREN }), 1)).toMatchObject({ x: 8, y: 8 });
