@@ -2,7 +2,8 @@
   // Всё, что запускается в Node: тесты, инструменты, настройки сборки
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2025"],
+    // DOM нужен функциям, которые tools/browser выполняет на странице
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "outDir": "./node_modules/.cache/tsc/node",
     "tsBuildInfoFile": "./node_modules/.cache/tsc/node.tsbuildinfo"
