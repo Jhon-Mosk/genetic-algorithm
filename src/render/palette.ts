@@ -54,8 +54,8 @@ export const LEGEND: Readonly<Record<ColorMode, readonly LegendItem[]>> = {
     SICK,
   ],
   family: [
-    { label: 'у семьи свой цвет,', color: 'rgb(120 200 160)' },
-    { label: 'у родни похожий', color: 'rgb(140 190 200)' },
+    { label: 'цвет семьи', color: 'rgb(120 200 160)' },
+    { label: 'родня: похожий', color: 'rgb(140 190 200)' },
     SICK,
   ],
   energy: [

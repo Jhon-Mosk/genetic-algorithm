@@ -89,7 +89,7 @@ legend {
 /* До запуска */
 
 .setup {
-  max-width: 620px;
+  max-width: 700px;
   margin: 0 auto;
   padding: 32px 20px;
 }
@@ -227,16 +227,16 @@ canvas.world.aiming {
 
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 4px 6px;
 }
 
+/* Своя строка: номер случайной карты длинный */
 .panel-head span {
-  margin-right: auto;
+  flex-basis: 100%;
   color: var(--muted);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .panel-head button {
