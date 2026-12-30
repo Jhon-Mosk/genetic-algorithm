@@ -60,14 +60,17 @@ function Value({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Нажатие пробела принадлежит полю или элементу, до которого дошли клавиатурой. */
-function ownsSpace(target: EventTarget | null): boolean {
+/**
+ * Нажатие пробела принадлежит самому элементу: это поле ввода или элемент, до которого дошли
+ * клавиатурой. Кнопка, по которой щёлкнули мышью, пробел не забирает.
+ */
+function ownsSpace(target: EventTarget | null, byKeyboard: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (
     target.matches('select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"])')
   )
     return true;
-  return target.matches('button:focus-visible, input:not([type="range"]):focus-visible');
+  return target === byKeyboard && target.matches('button, input:not([type="range"])');
 }
 
 export function Game({ config, onLeave }: { config: WorldConfig; onLeave(): void }) {
@@ -112,22 +115,33 @@ export function Game({ config, onLeave }: { config: WorldConfig; onLeave(): void
   }, []);
 
   useEffect(() => {
+    // Как получен фокус, видно только в момент получения: после нажатия клавиши Chrome считает
+    // видимым и фокус от мыши
+    let byKeyboard: EventTarget | null = null;
+    const focused = (event: FocusEvent) => {
+      const { target } = event;
+      byKeyboard = target instanceof Element && target.matches(':focus-visible') ? target : null;
+    };
+    const pointed = () => {
+      byKeyboard = null;
+    };
     const down = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setAiming(false);
-      if (event.code !== 'Space' || ownsSpace(event.target)) return;
+      if (event.code !== 'Space' || ownsSpace(event.target, byKeyboard)) return;
       event.preventDefault();
       if (!event.repeat) setSpeed((current) => (current === 0 ? lastSpeed.current : 0));
     };
     // Без этого отпущенный пробел нажал бы кнопку, по которой щёлкнули мышью
     const up = (event: KeyboardEvent) => {
-      if (event.code === 'Space' && !ownsSpace(event.target)) event.preventDefault();
+      if (event.code === 'Space' && !ownsSpace(event.target, byKeyboard)) event.preventDefault();
     };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    window.addEventListener('focusin', focused, { signal });
+    window.addEventListener('pointerdown', pointed, { signal, capture: true });
+    window.addEventListener('keydown', down, { signal });
+    window.addEventListener('keyup', up, { signal });
+    return () => listeners.abort();
   }, []);
 
   const extinct = status !== null && status.population === 0;
