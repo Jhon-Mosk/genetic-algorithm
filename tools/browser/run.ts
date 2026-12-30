@@ -53,6 +53,21 @@ const field = (page: Page) => page.getByLabel(/^Поле\./);
 const waitTick = (page: Page, tick: number, timeout?: number) =>
   waitFor(`ход ${tick}`, async () => (await read(page, 'Ход')) >= tick, timeout);
 
+/** Номер хода после паузы. Последние снимки ещё в пути: ждём, пока число секунду не меняется. */
+async function settledTick(page: Page): Promise<number> {
+  let tick = await read(page, 'Ход');
+  let since = Date.now();
+  await waitFor('остановка мира на паузе', async () => {
+    const now = await read(page, 'Ход');
+    if (now !== tick) {
+      tick = now;
+      since = Date.now();
+    }
+    return Date.now() - since >= 1000;
+  });
+  return tick;
+}
+
 async function open(browser: Browser, url: string, width: number, height: number) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
@@ -100,12 +115,10 @@ async function play(browser: Browser, url: string, out: string, width: number, h
   await shot('03-начало');
 
   await button(page, 'Пауза').click();
-  await page.waitForTimeout(400);
-  const paused = await read(page, 'Ход');
+  const paused = await settledTick(page);
   await button(page, 'Один ход').click();
   await waitTick(page, paused + 1);
-  await page.waitForTimeout(400);
-  expect((await read(page, 'Ход')) === paused + 1, 'один ход на паузе сделал не один ход');
+  expect((await settledTick(page)) === paused + 1, 'один ход на паузе сделал не один ход');
   await page.locator('body').press('Space');
   await waitTick(page, paused + 20);
   await page.locator('body').press('Space');
@@ -156,7 +169,7 @@ async function play(browser: Browser, url: string, out: string, width: number, h
 
   await slider(page, 'Радиус метеорита').fill('40');
   await button(page, 'Пауза').click();
-  await page.waitForTimeout(400);
+  await settledTick(page);
   const before = await read(page, 'Ботов');
   await button(page, 'Метеорит').click();
   await page.mouse.move(...at(0.5, 0.5));
