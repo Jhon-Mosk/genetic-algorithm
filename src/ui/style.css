@@ -1,0 +1,386 @@
+:root {
+  color-scheme: dark;
+  --page: #101115;
+  --panel: #191b21;
+  --control: #262932;
+  --line: #3a3e4a;
+  --text: #e8e9ed;
+  --muted: #a3a7b4;
+  --accent: #7ad66a;
+  --danger: #ff8a80;
+  font:
+    14px / 1.35 system-ui,
+    sans-serif;
+  background: var(--page);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+input:not([type="range"], [type="checkbox"], [type="radio"]) {
+  background: var(--control);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:where(:hover:not(:disabled)) {
+  border-color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button[aria-pressed="true"],
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d150c;
+}
+
+:focus-visible {
+  outline: 2px solid #ffd45c;
+  outline-offset: 2px;
+}
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* До запуска */
+
+.setup {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.setup h1 {
+  margin: 0;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.setup form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.presets button {
+  margin: 0 6px 6px 0;
+}
+
+.presets .random {
+  border-style: dashed;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field-row {
+  display: flex;
+  gap: 6px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  margin: 4px 0 0;
+}
+
+.setup button.primary {
+  align-self: start;
+  padding: 8px 28px;
+  font-weight: 600;
+}
+
+/* На ходу */
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.field-area {
+  position: relative;
+  min-height: 0;
+}
+
+canvas.world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+canvas.world:focus-visible {
+  outline-offset: -3px;
+}
+
+canvas.world.dragging {
+  cursor: grabbing;
+}
+
+canvas.world.aiming {
+  cursor: crosshair;
+}
+
+.overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  max-width: 80%;
+  padding: 16px 24px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.aim-hint {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: 4px 12px;
+  white-space: nowrap;
+  background: var(--panel);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 6px;
+}
+
+/* Своя строка: номер случайной карты длинный */
+.panel-head span {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.panel-head button {
+  white-space: nowrap;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dd {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.speeds {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.speeds button {
+  padding: 4px 0;
+}
+
+.speeds button:last-child {
+  grid-column: 1 / -1;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.slider output {
+  font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 2px 0;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.modes label {
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+
+.modes input {
+  position: absolute;
+  opacity: 0;
+}
+
+.modes span {
+  display: block;
+  padding: 3px 0;
+  background: var(--control);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.modes input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d150c;
+}
+
+.modes input:focus-visible + span {
+  outline: 2px solid #ffd45c;
+  outline-offset: 2px;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+  /* Три строки, чтобы смена раскраски не двигала панель */
+  min-height: 57px;
+  align-content: start;
+  margin: 6px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.disasters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.notice {
+  min-height: 1.35em;
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.timing {
+  margin-top: auto;
+  font-size: 12px;
+}

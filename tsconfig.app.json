@@ -8,6 +8,5 @@
     "tsBuildInfoFile": "./node_modules/.cache/tsc/app.tsbuildinfo"
   },
   "include": ["src/main.tsx", "src/render", "src/ui"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"],
   "references": [{ "path": "./tsconfig.engine.json" }, { "path": "./tsconfig.worker.json" }]
 }

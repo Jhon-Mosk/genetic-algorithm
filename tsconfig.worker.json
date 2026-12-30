@@ -6,6 +6,5 @@
     "tsBuildInfoFile": "./node_modules/.cache/tsc/worker.tsbuildinfo"
   },
   "include": ["src/worker"],
-  "exclude": ["src/**/*.test.ts"],
   "references": [{ "path": "./tsconfig.engine.json" }]
 }

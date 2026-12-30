@@ -1,3 +1,4 @@
+import { largestAreas } from '#/src/engine/areas.ts';
 import { COMMANDS, GENOME_LENGTH } from '#/src/engine/commands.ts';
 import type { LiveSettings, WorldConfig } from '#/src/engine/config.ts';
 import {
@@ -242,12 +243,15 @@ export class World implements Engine {
     const { width, height } = this.config;
     const centerX = Math.floor(width / 2);
     const centerY = Math.floor(height / 2);
+    // На крошечном острове потомкам нет места, и жизнь гаснет в самом начале
+    const spacious = largestAreas(width, height, (cell) => environment.noonLight(cell) > 0);
     let best = centerY * width + centerX;
     let bestLight = 0;
     let bestDistance = 0;
     for (let cell = 0; cell < state.cells; cell++) {
+      if (spacious[cell] === 0) continue;
       const light = environment.noonLight(cell);
-      if (light === 0 || light < bestLight) continue;
+      if (light < bestLight) continue;
       const x = state.columnOf[cell];
       const distance = squaredDistance(width, x, (cell - x) / width, centerX, centerY);
       if (light > bestLight || distance < bestDistance) {

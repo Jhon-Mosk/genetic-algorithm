@@ -1,14 +1,17 @@
-import { DEFAULT_CONFIG } from '#/src/engine/index.ts';
+import { useState } from 'react';
+import type { WorldConfig } from '#/src/engine/index.ts';
+import { Game } from '#/src/ui/Game.tsx';
+import { Setup } from '#/src/ui/Setup.tsx';
+import { DEFAULT_FORM } from '#/src/ui/setup.ts';
+import '#/src/ui/style.css';
 
-/** Заглушка этапа 0: показывает, что сборка и контракт движка работают. */
 export function App() {
-  return (
-    <main>
-      <h1>Живой мир</h1>
-      <p>
-        Здесь появится поле {DEFAULT_CONFIG.width}×{DEFAULT_CONFIG.height}. Пока готов только
-        каркас.
-      </p>
-    </main>
+  const [form, setForm] = useState(DEFAULT_FORM);
+  const [config, setConfig] = useState<WorldConfig | null>(null);
+
+  return config ? (
+    <Game config={config} onLeave={() => setConfig(null)} />
+  ) : (
+    <Setup form={form} onChange={setForm} onStart={setConfig} />
   );
 }
